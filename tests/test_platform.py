@@ -15,6 +15,7 @@ from backend.db import init_db
 from backend.handlers import handle_api_request
 from backend.plas import DEMO_DESK_CREDENTIALS
 from backend.server import create_server
+from backend.wsgi_app import create_wsgi_app
 
 
 class TestHealthcareStrictDesks(unittest.TestCase):
@@ -375,6 +376,57 @@ class TestHealthcareStrictDesks(unittest.TestCase):
         finally:
             server2.shutdown()
             server2.server_close()
+
+    def test_07_wsgi_application_for_pythonanywhere(self) -> None:
+        from wsgiref.simple_server import WSGIRequestHandler, make_server
+
+        class QuietWSGIHandler(WSGIRequestHandler):
+            def log_message(self, format: str, *args) -> None:
+                pass
+
+        wsgi_app = create_wsgi_app(db_path=self.db_path)
+        httpd = make_server("127.0.0.1", 0, wsgi_app, handler_class=QuietWSGIHandler)
+        port = httpd.server_address[1]
+        t = threading.Thread(target=httpd.serve_forever, daemon=True)
+        t.start()
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        try:
+            with opener.open(f"http://127.0.0.1:{port}/") as r:
+                self.assertEqual(r.status, 200)
+                self.assertIn("Healthcare", r.read().decode("utf-8"))
+
+            with opener.open(f"http://127.0.0.1:{port}/styles.css") as r_css:
+                self.assertEqual(r_css.status, 200)
+                self.assertIn("text/css", r_css.headers.get("Content-Type", ""))
+
+            with opener.open(f"http://127.0.0.1:{port}/js/app.js") as r_js:
+                self.assertEqual(r_js.status, 200)
+                self.assertIn("javascript", r_js.headers.get("Content-Type", ""))
+
+            with opener.open(f"http://127.0.0.1:{port}/api/events") as r_sse:
+                self.assertEqual(r_sse.status, 200)
+                self.assertIn("event: connected", r_sse.read().decode("utf-8"))
+
+            login_req = urllib.request.Request(
+                f"http://127.0.0.1:{port}/api/auth/login",
+                data=json.dumps({"desk_role": "nurse", "username": "nurse.ward", "password": DEMO_DESK_CREDENTIALS["nurse.ward"]}).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with opener.open(login_req) as r_login:
+                self.assertEqual(r_login.status, 200)
+                tok = json.loads(r_login.read().decode("utf-8"))["token"]
+
+            cust_req = urllib.request.Request(
+                f"http://127.0.0.1:{port}/api/customers",
+                headers={"Authorization": f"Bearer {tok}"},
+            )
+            with opener.open(cust_req) as r_cust:
+                self.assertEqual(r_cust.status, 200)
+                self.assertTrue(len(json.loads(r_cust.read().decode("utf-8"))["customers"]) >= 1)
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
 
 
 if __name__ == "__main__":

@@ -67,6 +67,8 @@ flowchart LR
 ```text
 real-time-ops-platform/
 ├── app.py                   # Application CLI & HTTP server entrypoint
+├── wsgi.py                  # PEP 3333 WSGI entrypoint (for PythonAnywhere)
+├── requirements.txt         # Zero-dependency standard-library marker
 ├── start_platform.bat       # Windows one-click launcher
 ├── start_platform.ps1       # PowerShell launcher
 ├── README.md                # Main project documentation
@@ -81,7 +83,8 @@ real-time-ops-platform/
 │   ├── engine.py            # Adaptive insights, alert deduplication & BI analytics
 │   ├── events.py            # Thread-safe SSE EventBus
 │   ├── handlers.py          # REST API router & CSV export handlers
-│   └── server.py            # Multi-threaded HTTP + SSE + static file server
+│   ├── server.py            # Multi-threaded HTTP + SSE + static file server
+│   └── wsgi_app.py          # WSGI application adapter for PythonAnywhere hosting
 ├── frontend/
 │   ├── README.md            # Frontend Glassmorphism, Circadian & UI module guide
 │   ├── index.html           # 4-Desk Login Portal + workspace shell
@@ -113,6 +116,23 @@ python app.py --open
 *(On Windows with `python3.15`, run `python3.15 app.py --open` or double-click `start_platform.bat`.)*
 
 Then visit `http://127.0.0.1:8080`.
+
+### Deploy on PythonAnywhere (WSGI)
+1. Open a **Bash console** on PythonAnywhere and clone the repository:
+   ```bash
+   git clone https://github.com/arshith22/healthcare-real-time-ops.git
+   ```
+2. Open the **Web** tab -> **Add a new web app** -> **Manual configuration** -> choose **Python 3.10+** (no `pip install` needed; zero external packages required).
+3. Click the **WSGI configuration file** link and replace its contents with:
+   ```python
+   import sys
+   path = '/home/<your_username>/healthcare-real-time-ops'
+   if path not in sys.path:
+       sys.path.insert(0, path)
+
+   from wsgi import application
+   ```
+4. Click **Reload `<your_username>.pythonanywhere.com`** and open your site!
 
 ---
 
