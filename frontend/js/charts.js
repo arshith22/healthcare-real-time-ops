@@ -31,11 +31,11 @@ export function renderStockHealthChart(stockBars) {
       const threshX = labelW + Math.round((d.reorder_level / maxVal) * chartW);
       const fill = d.low ? "#dc2626" : "#1d4ed8";
       return `
-        <text x="4" y="${y + 16}" font-size="11.5" font-weight="600" fill="#1e293b">${esc(d.sku)}</text>
-        <rect x="${labelW}" y="${y + 4}" width="${chartW}" height="18" rx="4" fill="#eef2f7" />
+        <text x="4" y="${y + 16}" font-size="11.5" font-weight="600" fill="var(--text-main)">${esc(d.sku)}</text>
+        <rect x="${labelW}" y="${y + 4}" width="${chartW}" height="18" rx="4" fill="rgba(148, 163, 184, 0.22)" />
         <rect x="${labelW}" y="${y + 4}" width="${barW}" height="18" rx="4" fill="${fill}" />
         <line x1="${threshX}" y1="${y + 1}" x2="${threshX}" y2="${y + 25}" stroke="#f59e0b" stroke-width="2" stroke-dasharray="3,2" />
-        <text x="${labelW + chartW + 8}" y="${y + 17}" font-size="11.5" font-weight="700" fill="${d.low ? "#dc2626" : "#0f172a"}">${d.quantity}/${d.reorder_level}</text>
+        <text x="${labelW + chartW + 8}" y="${y + 17}" font-size="11.5" font-weight="700" fill="${d.low ? "var(--rose)" : "var(--text-main)"}">${d.quantity}/${d.reorder_level}</text>
       `;
     })
     .join("");
@@ -81,7 +81,7 @@ export function renderInventoryMovementChart(series) {
         <text x="${gx + bw / 2}" y="${inY - 4}" text-anchor="middle" font-size="10" fill="#059669" font-weight="700">${d.stock_in || ""}</text>
         <rect x="${gx + bw + 4}" y="${outY}" width="${bw}" height="${outH}" rx="3" fill="#0ea5e9" />
         <text x="${gx + bw + 4 + bw / 2}" y="${outY - 4}" text-anchor="middle" font-size="10" fill="#0284c7" font-weight="700">${d.stock_out || ""}</text>
-        <text x="${gx + bw + 2}" y="${height - 8}" text-anchor="middle" font-size="11" fill="#475569">${esc(shortDate)}</text>
+        <text x="${gx + bw + 2}" y="${height - 8}" text-anchor="middle" font-size="11" fill="var(--text-muted)">${esc(shortDate)}</text>
       `;
     })
     .join("");
@@ -89,8 +89,8 @@ export function renderInventoryMovementChart(series) {
   return `
     <div class="chart-box">
       <svg viewBox="0 0 ${width} ${height}" width="100%" role="img" aria-label="Daily stock in and stock out movement">
-        <line x1="${padL}" y1="14" x2="${padL}" y2="${14 + plotH}" stroke="#cbd5e1" />
-        <line x1="${padL}" y1="${14 + plotH}" x2="${width - 10}" y2="${14 + plotH}" stroke="#cbd5e1" />
+        <line x1="${padL}" y1="14" x2="${padL}" y2="${14 + plotH}" stroke="var(--border-subtle)" />
+        <line x1="${padL}" y1="${14 + plotH}" x2="${width - 10}" y2="${14 + plotH}" stroke="var(--border-subtle)" />
         ${bars}
       </svg>
     </div>
@@ -128,7 +128,7 @@ export function renderAttendanceTrendChart(trend) {
         <rect x="${x}" y="${pY}" width="${bw}" height="${pH}" fill="#059669" />
         <rect x="${x}" y="${lY}" width="${bw}" height="${lH}" fill="#f59e0b" />
         <rect x="${x}" y="${aY}" width="${bw}" height="${aH}" fill="#dc2626" />
-        <text x="${x + bw / 2}" y="${height - 10}" text-anchor="middle" font-size="11" fill="#475569">${esc(String(d.date).slice(5))}</text>
+        <text x="${x + bw / 2}" y="${height - 10}" text-anchor="middle" font-size="11" fill="var(--text-muted)">${esc(String(d.date).slice(5))}</text>
       `;
     })
     .join("");
@@ -136,8 +136,8 @@ export function renderAttendanceTrendChart(trend) {
   return `
     <div class="chart-box">
       <svg viewBox="0 0 ${width} ${height}" width="100%" role="img" aria-label="Daily attendance trend">
-        <line x1="${padL}" y1="14" x2="${padL}" y2="${14 + plotH}" stroke="#cbd5e1" />
-        <line x1="${padL}" y1="${14 + plotH}" x2="${width - 10}" y2="${14 + plotH}" stroke="#cbd5e1" />
+        <line x1="${padL}" y1="14" x2="${padL}" y2="${14 + plotH}" stroke="var(--border-subtle)" />
+        <line x1="${padL}" y1="${14 + plotH}" x2="${width - 10}" y2="${14 + plotH}" stroke="var(--border-subtle)" />
         ${cols}
       </svg>
     </div>
@@ -167,10 +167,10 @@ export function renderHorizontalCountChart(items, labelKey, countKey, colors) {
       const w = Math.max(val > 0 ? 6 : 0, Math.round((val / maxVal) * barArea));
       const color = colors[idx % colors.length];
       return `
-        <text x="4" y="${y + 18}" font-size="12" font-weight="600" fill="#1e293b">${esc(item[labelKey])}</text>
-        <rect x="${labelW}" y="${y + 5}" width="${barArea}" height="18" rx="4" fill="#eef2f7" />
+        <text x="4" y="${y + 18}" font-size="12" font-weight="600" fill="var(--text-main)">${esc(item[labelKey])}</text>
+        <rect x="${labelW}" y="${y + 5}" width="${barArea}" height="18" rx="4" fill="rgba(148, 163, 184, 0.22)" />
         <rect x="${labelW}" y="${y + 5}" width="${w}" height="18" rx="4" fill="${color}" />
-        <text x="${labelW + barArea + 10}" y="${y + 18}" font-size="12" font-weight="700" fill="#0f172a">${val}</text>
+        <text x="${labelW + barArea + 10}" y="${y + 18}" font-size="12" font-weight="700" fill="var(--text-main)">${val}</text>
       `;
     })
     .join("");

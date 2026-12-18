@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Healthcare — Real-Time Operations Management &amp; PLAS Desks</title>
-  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <!-- Circadian Ambient Mesh Backdrop for Glassmorphism Depth -->
@@ -259,6 +259,20 @@
     </div>
   </div>
 
-  <script type="module" src="/js/app.js"></script>
+  <noscript>
+    <div style="margin:24px auto;max-width:640px;padding:16px 20px;border-radius:12px;background:#fef2f2;color:#991b1b;font-family:system-ui,sans-serif;border:1px solid #fecaca;">
+      <strong>JavaScript Required:</strong> Please enable JavaScript and open this Healthcare app through the local server (<code>http://127.0.0.1:8080</code>).
+    </div>
+  </noscript>
+  <div id="file-protocol-warning" style="display:none;margin:24px auto;max-width:700px;padding:18px 22px;border-radius:14px;background:#fff7ed;color:#9a3412;font-family:system-ui,sans-serif;border:1px solid #fdba74;box-shadow:0 8px 24px rgba(0,0,0,0.08);">
+    <strong>Server Required (file:// detected):</strong> Browser security blocks ES modules (<code>./js/app.js</code>) and live API requests over <code>file://</code>. Start the Healthcare server with <code>python3.15 app.py</code> (or <code>start_platform.bat</code>) and open <code>http://127.0.0.1:8080</code>.
+  </div>
+  <script>
+    if (window.location.protocol === "file:") {
+      var w = document.getElementById("file-protocol-warning");
+      if (w) w.style.display = "block";
+    }
+  </script>
+  <script type="module" src="./js/app.js"></script>
 </body>
 </html>

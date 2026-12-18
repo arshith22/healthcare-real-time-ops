@@ -84,6 +84,7 @@ html[data-circadian="evening"] {
 
 /* Circadian Phase 4: Night Shift (21:00 - 05:59) — Low-glare nocturnal dark glass */
 html[data-circadian="night"] {
+  color-scheme: dark;
   --bg-canvas: linear-gradient(135deg, #07111e 0%, #0b192c 55%, #111b2e 100%);
   --orb-1: rgba(20, 184, 166, 0.22);
   --orb-2: rgba(245, 158, 11, 0.16);
@@ -184,6 +185,14 @@ html, body {
   font-weight: 600;
   outline: none;
   cursor: pointer;
+}
+select option {
+  background: #ffffff;
+  color: #0f172a;
+}
+html[data-circadian="night"] select option {
+  background: #0f1f36;
+  color: #e2e8f0;
 }
 
 /* Login Portal (4 Desks + PLAS) */
@@ -773,8 +782,8 @@ tr.row-alert td { background: var(--row-alert-bg); }
 .activity-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding-bottom: 9px; border-bottom: 1px solid var(--border-subtle); font-size: 12.5px; }
 .activity-item:last-child { border-bottom: none; padding-bottom: 0; }
 
-/* Charts (SVG light adaptation in dark circadian night mode) */
-.chart-box { width: 100%; overflow-x: auto; background: rgba(255, 255, 255, 0.88); padding: 10px; border-radius: 10px; border: 1px solid var(--border-subtle); }
+/* Charts (theme-aware glass surface across all 4 circadian phases) */
+.chart-box { width: 100%; overflow-x: auto; background: var(--glass-inset); padding: 10px; border-radius: 10px; border: 1px solid var(--border-subtle); }
 .chart-legend { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--text-muted); margin-top: 8px; }
 .legend-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; }
 
