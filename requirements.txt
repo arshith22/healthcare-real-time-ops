@@ -1,1 +1,7 @@
 
+• 
+Web frameworks: Flask or FastAPI with Gunicorn.
+• 
+Data handling: Pandas and NumPy for processing.
+• 
+Database interaction: SQLAlchemy for database connections.
