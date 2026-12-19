@@ -11,7 +11,8 @@ import urllib.request
 from datetime import date, timedelta
 from pathlib import Path
 
-from backend.db import init_db
+from api.index import create_vercel_app
+from backend.db import get_db_path, init_db
 from backend.handlers import handle_api_request
 from backend.plas import DEMO_DESK_CREDENTIALS
 from backend.server import create_server
@@ -424,6 +425,56 @@ class TestHealthcareStrictDesks(unittest.TestCase):
             with opener.open(cust_req) as r_cust:
                 self.assertEqual(r_cust.status, 200)
                 self.assertTrue(len(json.loads(r_cust.read().decode("utf-8"))["customers"]) >= 1)
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
+
+    def test_08_vercel_api_index_wrapper_and_tmp_db_fallback(self) -> None:
+        import os
+        from wsgiref.simple_server import WSGIRequestHandler, make_server
+
+        class QuietWSGIHandler(WSGIRequestHandler):
+            def log_message(self, format: str, *args) -> None:
+                pass
+
+        old_vercel = os.environ.get("VERCEL")
+        old_ops = os.environ.get("OPS_DB_PATH")
+        try:
+            os.environ.pop("OPS_DB_PATH", None)
+            os.environ["VERCEL"] = "1"
+            self.assertEqual(get_db_path(), Path("/tmp/healthcare_ops.db"))
+        finally:
+            if old_vercel is None:
+                os.environ.pop("VERCEL", None)
+            else:
+                os.environ["VERCEL"] = old_vercel
+            if old_ops is not None:
+                os.environ["OPS_DB_PATH"] = old_ops
+
+        vercel_app = create_vercel_app(create_wsgi_app(db_path=self.db_path))
+        httpd = make_server("127.0.0.1", 0, vercel_app, handler_class=QuietWSGIHandler)
+        port = httpd.server_address[1]
+        t = threading.Thread(target=httpd.serve_forever, daemon=True)
+        t.start()
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        try:
+            # Simulate Vercel rewrite destination `/api/index?__path=/` and `/api/index?__path=/styles.css`
+            with opener.open(f"http://127.0.0.1:{port}/api/index?__path=/") as r_html:
+                self.assertEqual(r_html.status, 200)
+                self.assertIn("Healthcare", r_html.read().decode("utf-8"))
+
+            with opener.open(f"http://127.0.0.1:{port}/api/index?__path=/styles.css") as r_css:
+                self.assertEqual(r_css.status, 200)
+                self.assertIn("text/css", r_css.headers.get("Content-Type", ""))
+
+            # Simulate Vercel rewrite with forwarded query params
+            api_req = urllib.request.Request(
+                f"http://127.0.0.1:{port}/api/index?__path=/api/products&branch=ALL",
+                headers={"Authorization": f"Bearer {self.tokens['pharmacy']}"},
+            )
+            with opener.open(api_req) as r_prod:
+                self.assertEqual(r_prod.status, 200)
+                self.assertTrue(len(json.loads(r_prod.read().decode("utf-8"))["products"]) >= 1)
         finally:
             httpd.shutdown()
             httpd.server_close()

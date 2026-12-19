@@ -68,6 +68,9 @@ flowchart LR
 real-time-ops-platform/
 ├── app.py                   # Application CLI & HTTP server entrypoint
 ├── wsgi.py                  # PEP 3333 WSGI entrypoint (for PythonAnywhere)
+├── vercel.json              # Vercel rewrites & function bundling config
+├── api/
+│   └── index.py             # Vercel Python Serverless WSGI entrypoint
 ├── requirements.txt         # Zero-dependency standard-library marker
 ├── start_platform.bat       # Windows one-click launcher
 ├── start_platform.ps1       # PowerShell launcher
@@ -134,11 +137,18 @@ Then visit `http://127.0.0.1:8080`.
    ```
 4. Click **Reload `<your_username>.pythonanywhere.com`** and open your site!
 
+### Deploy on Vercel
+1. Ensure [`vercel.json`](./vercel.json) and [`api/index.py`](./api/index.py) are in the repository (already included).
+2. In Vercel, click **Add New... -> Project** and import `arshith22/healthcare-real-time-ops` from GitHub.
+3. Keep Framework Preset as **Other** and click **Deploy** (zero build step or npm install required).
+
+> **Note on Vercel persistence:** On Vercel serverless functions (`VERCEL=1`), SQLite runs in `/tmp/healthcare_ops.db` because `/var/task` is read-only. All 4 PLAS login desks and sample hospital records auto-seed cleanly on cold start, though edits persist only for the warm serverless container's lifetime (for permanent multi-instance persistence, use PythonAnywhere, a persistent VM, or an external database).
+
 ---
 
 ## Automated Tests
 
-Run the full test suite (`6` end-to-end test suites covering PLAS auth/lockout/rotation, strict per-desk isolation for Nurse/Pharmacy/Transport, Admin full access + attendance audits, live HTTP + SSE broadcast, and SQLite restart persistence):
+Run the full test suite (`8` end-to-end test suites covering PLAS auth/lockout/rotation, strict per-desk isolation for Nurse/Pharmacy/Transport, Admin full access + attendance audits, live HTTP + SSE broadcast, SQLite persistence, PythonAnywhere WSGI, and Vercel Serverless routing):
 
 ```powershell
 python -m unittest discover -s tests -v

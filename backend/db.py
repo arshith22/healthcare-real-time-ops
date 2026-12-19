@@ -31,7 +31,11 @@ def new_id(prefix: str) -> str:
 
 def get_db_path() -> Path:
     env_path = os.environ.get("OPS_DB_PATH")
-    return Path(env_path) if env_path else DEFAULT_DB_PATH
+    if env_path:
+        return Path(env_path)
+    if os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV"):
+        return Path("/tmp/healthcare_ops.db")
+    return DEFAULT_DB_PATH
 
 
 def connect_db(db_path: Path | None = None) -> sqlite3.Connection:
